@@ -8,17 +8,20 @@ const SOIL = [Color(0.5, 0.42, 0.22), Color(0.2, 0.12, 0.07), Color(0.33, 0.22, 
 var state = []
 var crop = []
 var growth = []
-var ground
-var plants
+var ground_mesh
+var plants_mesh
 var timer = 0.0
+var dirty = false
 
 func _ready():
-	var tile = CubeMesh.new()
-	tile.size = Vector3(S, 0.05, S)
-	ground = _multi(tile)
-	var stalk = PrismMesh.new()
-	stalk.size = Vector3(2.4, 1.2, 0.7)
-	plants = _multi(stalk)
+	var m = SpatialMaterial.new()
+	m.vertex_color_use_as_albedo = true
+	ground_mesh = MeshInstance.new()
+	ground_mesh.material_override = m
+	add_child(ground_mesh)
+	plants_mesh = MeshInstance.new()
+	plants_mesh.material_override = m
+	add_child(plants_mesh)
 	for i in N * N:
 		state.append(0)
 		crop.append(0)
@@ -29,22 +32,7 @@ func _ready():
 			state[i] = 3
 			crop[i] = c
 			growth[i] = 1.0
-	for i in N * N:
-		refresh(i)
-
-func _multi(mesh):
-	var mm = MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.color_format = MultiMesh.COLOR_8BIT
-	mm.mesh = mesh
-	mm.instance_count = N * N
-	var m = SpatialMaterial.new()
-	m.vertex_color_use_as_albedo = true
-	var n = MultiMeshInstance.new()
-	n.multimesh = mm
-	n.material_override = m
-	add_child(n)
-	return mm
+	_rebuild()
 
 func cell_pos(i):
 	return Vector3((i % N) * S + S / 2, 0, (i / N) * S + S / 2)
@@ -56,20 +44,69 @@ func cell_at(p):
 	return int(l.z / S) * N + int(l.x / S)
 
 func refresh(i):
-	ground.set_instance_transform(i, Transform(Basis(), cell_pos(i)))
-	ground.set_instance_color(i, SOIL[state[i]])
-	var h = 0.15 + 0.85 * growth[i] if state[i] == 3 else 0.0
-	var b = Basis().scaled(Vector3(1, h, 1) if h > 0 else Vector3(0.001, 0.001, 0.001))
-	plants.set_instance_transform(i, Transform(b, cell_pos(i) + Vector3(0, 0.6 * h, 0)))
+	dirty = true
+
+func _rebuild():
+	var st_g = SurfaceTool.new()
+	st_g.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_p = SurfaceTool.new()
+	st_p.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hs = S * 0.48
 	var green = Color(0.2, 0.42, 0.12)
-	plants.set_instance_color(i, CROPS[crop[i]][2] if growth[i] >= 1.0 else green)
+	for i in N * N:
+		var c = cell_pos(i)
+		var sc = SOIL[state[i]]
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(-hs, 0.02, -hs))
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(hs, 0.02, -hs))
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(hs, 0.02, hs))
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(-hs, 0.02, -hs))
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(hs, 0.02, hs))
+		st_g.add_color(sc)
+		st_g.add_normal(Vector3.UP)
+		st_g.add_vertex(c + Vector3(-hs, 0.02, hs))
+		if state[i] == 3:
+			var h = 0.2 + 1.0 * growth[i]
+			var pc = CROPS[crop[i]][2] if growth[i] >= 1.0 else green
+			for off in [-0.7, 0.7]:
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.FORWARD)
+				st_p.add_vertex(c + Vector3(-1.1, 0.02, off))
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.FORWARD)
+				st_p.add_vertex(c + Vector3(0.0, h, off))
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.FORWARD)
+				st_p.add_vertex(c + Vector3(1.1, 0.02, off))
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.BACK)
+				st_p.add_vertex(c + Vector3(1.1, 0.02, off))
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.BACK)
+				st_p.add_vertex(c + Vector3(0.0, h, off))
+				st_p.add_color(pc)
+				st_p.add_normal(Vector3.BACK)
+				st_p.add_vertex(c + Vector3(-1.1, 0.02, off))
+	ground_mesh.mesh = st_g.commit()
+	plants_mesh.mesh = st_p.commit()
+	dirty = false
 
 func _process(delta):
 	timer += delta
-	if timer < 2.0:
-		return
-	for i in N * N:
-		if state[i] == 3 and growth[i] < 1.0:
-			growth[i] = min(1.0, growth[i] + timer / 180.0)
-			refresh(i)
-	timer = 0.0
+	if timer >= 2.0:
+		for i in N * N:
+			if state[i] == 3 and growth[i] < 1.0:
+				growth[i] = min(1.0, growth[i] + timer / 180.0)
+				dirty = true
+		timer = 0.0
+	if dirty:
+		_rebuild()
