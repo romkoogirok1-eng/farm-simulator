@@ -23,7 +23,6 @@ func _ready():
 		state.append(0)
 		crop.append(0)
 		growth.append(0.0)
-	# частина полів уже дозріла
 	if randf() < 0.4:
 		var c = randi() % CROPS.size()
 		for i in N * N:
@@ -60,7 +59,7 @@ func refresh(i):
 	ground.set_instance_transform(i, Transform(Basis(), cell_pos(i)))
 	ground.set_instance_color(i, SOIL[state[i]])
 	var h = 0.15 + 0.85 * growth[i] if state[i] == 3 else 0.0
-	var b = Basis().scaled(Vector3(1, h, 1) if h > 0 else Vector3.ZERO)
+	var b = Basis().scaled(Vector3(1, h, 1) if h > 0 else Vector3(0.001, 0.001, 0.001))
 	plants.set_instance_transform(i, Transform(b, cell_pos(i) + Vector3(0, 0.6 * h, 0)))
 	var green = Color(0.2, 0.42, 0.12)
 	plants.set_instance_color(i, CROPS[crop[i]][2] if growth[i] >= 1.0 else green)
