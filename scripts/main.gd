@@ -36,7 +36,7 @@ func _ready():
 		x += 8
 	vehicles[0].active = true
 	cam = Camera.new()
-	cam.far = 450
+	cam.far = 400
 	add_child(cam)
 	cam.current = true
 	hud = Label.new()
@@ -49,23 +49,15 @@ func _world():
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.53, 0.75, 0.92)
-	env.ambient_light_color = Color(0.75, 0.78, 0.85)
-	env.ambient_light_energy = 0.8
-	env.fog_enabled = true
-	env.fog_color = Color(0.53, 0.75, 0.92)
-	env.fog_depth_begin = 150
-	env.fog_depth_end = 420
+	env.ambient_light_color = Color(0.8, 0.82, 0.88)
+	env.ambient_light_energy = 0.85
 	var we = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight.new()
 	sun.shadow_enabled = false
 	add_child(sun)
-	B.box(self, Vector3(600, 0.1, 600), Color(0.2, 0.33, 0.12), Vector3(0, -0.1, 0))
-	for i in 5:
-		var p = -102 + i * 48
-		B.box(self, Vector3(8, 0.04, 200), Color(0.35, 0.28, 0.18), Vector3(p, -0.03, -6))
-		B.box(self, Vector3(200, 0.04, 8), Color(0.35, 0.28, 0.18), Vector3(-6, -0.025, p))
+	B.box(self, Vector3(500, 0.1, 500), Color(0.2, 0.33, 0.12), Vector3(0, -0.1, 0))
 	B.box(self, Vector3(240, 0.05, 10), Color(0.12, 0.12, 0.13), Vector3(0, -0.02, 130))
 	for i in 16:
 		var f = Field.new()
@@ -75,22 +67,6 @@ func _world():
 	B.solid(self, Vector3(14, 6, 10), Color(0.4, 0.42, 0.45), Vector3(28, 3, 158))
 	B.solid(self, Vector3(8, 14, 8), Color(0.6, 0.6, 0.62), Vector3(SELL.x, 7, 145))
 	B.solid(self, Vector3(3, 2.5, 2), Color(0.6, 0.1, 0.08), Vector3(FUEL.x, 1.25, 141))
-	for i in 8:
-		var p = Vector3(-110 + i * 30, 2, 185)
-		B.solid(self, Vector3(8, 4, 7), Color(0.72, 0.68, 0.58), p)
-		var roof = PrismMesh.new()
-		roof.size = Vector3(9, 3, 8)
-		B.part(self, roof, Color(0.4, 0.15, 0.1), p + Vector3(0, 3.5, 0))
-	var cone = CylinderMesh.new()
-	cone.top_radius = 0
-	cone.bottom_radius = 2.5
-	cone.height = 7
-	cone.radial_segments = 6
-	for i in 60:
-		var a = randf() * TAU
-		var r = rand_range(200, 280)
-		B.part(self, cone, Color(0.08, rand_range(0.18, 0.28), 0.08), Vector3(cos(a) * r, 3.5, sin(a) * r))
-	B.box(self, Vector3(60, 0.06, 40), Color(0.1, 0.25, 0.38), Vector3(150, -0.01, 40))
 
 func cur():
 	return vehicles[current]
@@ -285,4 +261,3 @@ func _load():
 			f.growth[c] = d.fields[i][2][c]
 			f.refresh(c)
 	msg = "Гру завантажено"
-
