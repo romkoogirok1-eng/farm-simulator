@@ -36,7 +36,7 @@ func _ready():
 		x += 8
 	vehicles[0].active = true
 	cam = Camera.new()
-	cam.far = 600
+	cam.far = 450
 	add_child(cam)
 	cam.current = true
 	hud = Label.new()
@@ -47,19 +47,19 @@ func _ready():
 
 func _world():
 	var env = Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.background_sky = ProceduralSky.new()
-	env.ambient_light_color = Color(0.6, 0.65, 0.75)
-	env.ambient_light_energy = 0.5
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.53, 0.75, 0.92)
+	env.ambient_light_color = Color(0.75, 0.78, 0.85)
+	env.ambient_light_energy = 0.8
 	env.fog_enabled = true
+	env.fog_color = Color(0.53, 0.75, 0.92)
 	env.fog_depth_begin = 150
-	env.fog_depth_end = 550
+	env.fog_depth_end = 420
 	var we = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight.new()
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80
+	sun.shadow_enabled = false
 	add_child(sun)
 	B.box(self, Vector3(600, 0.1, 600), Color(0.2, 0.33, 0.12), Vector3(0, -0.1, 0))
 	for i in 5:
@@ -72,7 +72,6 @@ func _world():
 		f.translation = Vector3(-96 + (i % 4) * 48, 0, -96 + (i / 4) * 48)
 		add_child(f)
 		fields.append(f)
-	# склади, елеватор, заправка, село
 	B.solid(self, Vector3(14, 6, 10), Color(0.4, 0.42, 0.45), Vector3(28, 3, 158))
 	B.solid(self, Vector3(8, 14, 8), Color(0.6, 0.6, 0.62), Vector3(SELL.x, 7, 145))
 	B.solid(self, Vector3(3, 2.5, 2), Color(0.6, 0.1, 0.08), Vector3(FUEL.x, 1.25, 141))
@@ -86,8 +85,8 @@ func _world():
 	cone.top_radius = 0
 	cone.bottom_radius = 2.5
 	cone.height = 7
-	cone.radial_segments = 8
-	for i in 250:
+	cone.radial_segments = 6
+	for i in 60:
 		var a = randf() * TAU
 		var r = rand_range(200, 280)
 		B.part(self, cone, Color(0.08, rand_range(0.18, 0.28), 0.08), Vector3(cos(a) * r, 3.5, sin(a) * r))
@@ -286,3 +285,4 @@ func _load():
 			f.growth[c] = d.fields[i][2][c]
 			f.refresh(c)
 	msg = "Гру завантажено"
+
