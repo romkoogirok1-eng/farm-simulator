@@ -53,14 +53,15 @@ func setup(k):
 
 func _engine_sound():
 	var data = PoolByteArray()
-	for i in 2205:
+	for i in 2206:
 		var t = i / 22050.0
 		data.append(int(45 * sin(TAU * 50 * t) + 25 * sin(TAU * 110 * t) + rand_range(-8, 8)) & 255)
 	var a = AudioStreamSample.new()
+	a.format = AudioStreamSample.FORMAT_8_BITS
 	a.mix_rate = 22050
 	a.data = data
 	a.loop_mode = AudioStreamSample.LOOP_FORWARD
-	a.loop_end = 2205
+	a.loop_end = 2206
 	return a
 
 func drive(delta):
