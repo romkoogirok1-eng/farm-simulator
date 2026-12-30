@@ -14,9 +14,9 @@ jobs:
           done
       - name: Download Godot 3.5.3
         run: |
-          URL=https://github.com
-          wget -q $URL/Godot_v3.5.3-stable_linux_headless.64.zip -O /tmp/godot.zip
-          wget -q $URL/Godot_v3.5.3-stable_export_templates.tpz -O /tmp/templates.zip
+          URL="https://github.com"
+          wget -q "$URL/Godot_v3.5.3-stable_linux_headless.64.zip" -O /tmp/godot.zip
+          wget -q "$URL/Godot_v3.5.3-stable_export_templates.tpz" -O /tmp/templates.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
           mkdir -p ~/.local/share/godot/templates/3.5.3.stable
           unzip -q -j /tmp/templates.zip 'templates/windows_32_*' -d ~/.local/share/godot/templates/3.5.3.stable
