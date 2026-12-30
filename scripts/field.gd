@@ -1,9 +1,9 @@
 extends Spatial
 const N = 12
 const S = 3.0
-const CROPS = [["Пшениця", 210, Color(0.72, 0.6, 0.27)], ["Ячмінь", 190, Color(0.68, 0.64, 0.35)],
-	["Ріпак", 430, Color(0.75, 0.7, 0.1)], ["Кукурудза", 200, Color(0.35, 0.5, 0.18)],
-	["Соняшник", 390, Color(0.8, 0.55, 0.08)], ["Соя", 420, Color(0.45, 0.45, 0.2)]]
+const CROPS = [["Pshenytsya", 210, Color(0.72, 0.6, 0.27)], ["Yachmin", 190, Color(0.68, 0.64, 0.35)],
+	["Ripak", 430, Color(0.75, 0.7, 0.1)], ["Kukurudza", 200, Color(0.35, 0.5, 0.18)],
+	["Sonyashnyk", 390, Color(0.8, 0.55, 0.08)], ["Soya", 420, Color(0.45, 0.45, 0.2)]]
 const SOIL = [Color(0.5, 0.42, 0.22), Color(0.2, 0.12, 0.07), Color(0.33, 0.22, 0.12), Color(0.27, 0.19, 0.1)]
 var state = []
 var crop = []
@@ -26,7 +26,7 @@ func _ready():
 		state.append(0)
 		crop.append(0)
 		growth.append(0.0)
-	if randf() < 0.4:
+	if randf() < 0.45:
 		var c = randi() % CROPS.size()
 		for i in N * N:
 			state[i] = 3
@@ -51,7 +51,7 @@ func _rebuild():
 	st_g.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_p = SurfaceTool.new()
 	st_p.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var hs = S * 0.48
+	var hs = S * 0.5
 	var green = Color(0.2, 0.42, 0.12)
 	for i in N * N:
 		var c = cell_pos(i)
@@ -75,27 +75,27 @@ func _rebuild():
 		st_g.add_normal(Vector3.UP)
 		st_g.add_vertex(c + Vector3(-hs, 0.02, hs))
 		if state[i] == 3:
-			var h = 0.2 + 1.0 * growth[i]
+			var h = 0.25 + 1.05 * growth[i]
 			var pc = CROPS[crop[i]][2] if growth[i] >= 1.0 else green
-			for off in [-0.7, 0.7]:
+			for off in [-0.9, 0.0, 0.9]:
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.FORWARD)
-				st_p.add_vertex(c + Vector3(-1.1, 0.02, off))
+				st_p.add_vertex(c + Vector3(-1.35, 0.02, off))
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.FORWARD)
 				st_p.add_vertex(c + Vector3(0.0, h, off))
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.FORWARD)
-				st_p.add_vertex(c + Vector3(1.1, 0.02, off))
+				st_p.add_vertex(c + Vector3(1.35, 0.02, off))
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.BACK)
-				st_p.add_vertex(c + Vector3(1.1, 0.02, off))
+				st_p.add_vertex(c + Vector3(1.35, 0.02, off))
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.BACK)
 				st_p.add_vertex(c + Vector3(0.0, h, off))
 				st_p.add_color(pc)
 				st_p.add_normal(Vector3.BACK)
-				st_p.add_vertex(c + Vector3(-1.1, 0.02, off))
+				st_p.add_vertex(c + Vector3(-1.35, 0.02, off))
 	ground_mesh.mesh = st_g.commit()
 	plants_mesh.mesh = st_p.commit()
 	dirty = false
