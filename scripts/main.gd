@@ -36,7 +36,7 @@ func _ready():
 		x += 8
 	vehicles[0].active = true
 	cam = Camera.new()
-	cam.far = 400
+	cam.far = 550
 	add_child(cam)
 	cam.current = true
 	hud = Label.new()
@@ -49,15 +49,23 @@ func _world():
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.53, 0.75, 0.92)
-	env.ambient_light_color = Color(0.8, 0.82, 0.88)
-	env.ambient_light_energy = 0.85
+	env.ambient_light_color = Color(0.75, 0.78, 0.85)
+	env.ambient_light_energy = 0.8
+	env.fog_enabled = true
+	env.fog_color = Color(0.53, 0.75, 0.92)
+	env.fog_depth_begin = 180
+	env.fog_depth_end = 520
 	var we = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight.new()
 	sun.shadow_enabled = false
 	add_child(sun)
-	B.box(self, Vector3(500, 0.1, 500), Color(0.2, 0.33, 0.12), Vector3(0, -0.1, 0))
+	B.box(self, Vector3(600, 0.1, 600), Color(0.2, 0.33, 0.12), Vector3(0, -0.1, 0))
+	for i in 5:
+		var p = -102 + i * 48
+		B.box(self, Vector3(8, 0.04, 200), Color(0.35, 0.28, 0.18), Vector3(p, -0.03, -6))
+		B.box(self, Vector3(200, 0.04, 8), Color(0.35, 0.28, 0.18), Vector3(-6, -0.025, p))
 	B.box(self, Vector3(240, 0.05, 10), Color(0.12, 0.12, 0.13), Vector3(0, -0.02, 130))
 	for i in 16:
 		var f = Field.new()
@@ -67,6 +75,22 @@ func _world():
 	B.solid(self, Vector3(14, 6, 10), Color(0.4, 0.42, 0.45), Vector3(28, 3, 158))
 	B.solid(self, Vector3(8, 14, 8), Color(0.6, 0.6, 0.62), Vector3(SELL.x, 7, 145))
 	B.solid(self, Vector3(3, 2.5, 2), Color(0.6, 0.1, 0.08), Vector3(FUEL.x, 1.25, 141))
+	for i in 8:
+		var p = Vector3(-110 + i * 30, 2, 185)
+		B.solid(self, Vector3(8, 4, 7), Color(0.72, 0.68, 0.58), p)
+		var roof = PrismMesh.new()
+		roof.size = Vector3(9, 3, 8)
+		B.part(self, roof, Color(0.4, 0.15, 0.1), p + Vector3(0, 3.5, 0))
+	var cone = CylinderMesh.new()
+	cone.top_radius = 0
+	cone.bottom_radius = 2.5
+	cone.height = 7
+	cone.radial_segments = 8
+	for i in 180:
+		var a = randf() * TAU
+		var r = rand_range(200, 280)
+		B.part(self, cone, Color(0.08, rand_range(0.18, 0.28), 0.08), Vector3(cos(a) * r, 3.5, sin(a) * r))
+	B.box(self, Vector3(60, 0.06, 40), Color(0.1, 0.25, 0.38), Vector3(150, -0.01, 40))
 
 func cur():
 	return vehicles[current]
@@ -120,11 +144,11 @@ func _service(v):
 		if money >= cost:
 			money -= cost
 			v.fuel = 100.0
-			msg = "Заправлено за %d" % cost
+			msg = "Zapravleno za %d" % cost
 	elif v.tool_node and v.tool_node.kind == "seeder" and p.distance_to(Vector3(28, 0, 150)) < 20 and money >= 500:
 		money -= 500
 		v.tool_node.load_t = 100.0
-		msg = "Насіння завантажено (-500)"
+		msg = "Nasinnya zavantazheno (-500)"
 
 func _unload(v):
 	if v.kind == "combine":
@@ -134,13 +158,13 @@ func _unload(v):
 			tr.crop = v.crop
 			tr.load_t += amount
 			v.bunker -= amount
-			msg = "Вивантажено %.1f т" % amount
+			msg = "Vyvantazheno %.1f t" % amount
 	elif v.tool_node and v.tool_node.kind == "trailer" and v.global_transform.origin.distance_to(SELL) < 16:
 		var tr = v.tool_node
 		var gain = tr.load_t * Field.CROPS[tr.crop][1]
 		money += gain
 		tr.load_t = 0.0
-		msg = "Продано на %d" % gain
+		msg = "Prodano na %d" % gain
 
 func _work(t):
 	for i in 9:
@@ -202,16 +226,17 @@ func _process(delta):
 	_hud(v)
 
 func _hud(v):
-	var s = "%s | %d км/год | Оберти %d | Передача %s | Паливо %d%% | Гроші %d\n" % [v.title, abs(v.speed) * 3.6,
+	var vname = "Kombayn" if v.kind == "combine" else "Traktor"
+	var s = "%s | %d km/h | RPM %d | Gear %s | Fuel %d%% | Money %d\n" % [vname, abs(v.speed) * 3.6,
 		800 + abs(v.speed) / v.max_speed * 1500, "R" if v.speed < -0.1 else str(int(abs(v.speed) / v.max_speed * 4) + 1), v.fuel, money]
 	if v.kind == "combine":
-		s += "Бункер %.1f/12 т %s | Жатка %s\n" % [v.bunker, Field.CROPS[v.crop][0], "УВІМК" if v.has_meta("on") and v.get_meta("on") else "вимк"]
+		s += "Bunker %.1f/12 t %s | Zhatka %s\n" % [v.bunker, Field.CROPS[v.crop][0], "ON" if v.has_meta("on") and v.get_meta("on") else "off"]
 	elif v.tool_node:
 		var t = v.tool_node
-		s += "%s | опущено: %s | увімкнено: %s | вантаж %.1f %s\n" % [t.title, t.lowered, t.on, t.load_t, Field.CROPS[t.crop][0]]
+		s += "%s | down: %s | on: %s | load %.1f %s\n" % [t.kind.capitalize(), t.lowered, t.on, t.load_t, Field.CROPS[t.crop][0]]
 	var p = v.global_transform.origin
-	s += "Позиція %d,%d | Елеватор -40,130 | Заправка 40,130 | Насіння 28,150\n" % [p.x, p.z]
-	s += "WASD, Пробіл, C камера, E техніка, R зчепка, X опустити, V увімкнути, K культура,\nF заправка/насіння, T вивантажити/продати, F5 зберегти, F9 завантажити\n" + msg
+	s += "Pos %d,%d | Elevator -40,130 | Zapravka 40,130 | Nasinnya 28,150\n" % [p.x, p.z]
+	s += "WASD, Space, C camera, E tekhnika, R zchepka, X opustyty, V uvimknuty, K kultura,\nF zapravka/nasinnya, T vyvantazhyty/prodaty, F5 save, F9 load\n" + msg
 	hud.text = s
 
 func _save():
@@ -226,7 +251,7 @@ func _save():
 	file.open("user://save.json", File.WRITE)
 	file.store_string(to_json(d))
 	file.close()
-	msg = "Гру збережено"
+	msg = "Gru zberezheno"
 
 func _load():
 	var file = File.new()
@@ -260,4 +285,4 @@ func _load():
 			f.crop[c] = int(d.fields[i][1][c])
 			f.growth[c] = d.fields[i][2][c]
 			f.refresh(c)
-	msg = "Гру завантажено"
+	msg = "Gru zavantazheno"
